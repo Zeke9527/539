@@ -1,28 +1,5 @@
-const fs = require('fs');
-const path = require('path');
-const assert = require('assert');
-const Model = require('../assets/model.js');
-
-const csv = fs.readFileSync(path.join(__dirname, 'fixtures/history_sample_201.csv'), 'utf8').replace(/^\uFEFF/, '');
-const rows = csv.trim().split(/\r?\n/).slice(1).map(line => {
-  const [period, nums] = line.split(',');
-  return { period, numbers: nums.trim().split(/\s+/).map(Number) };
-});
-const newestFirst = rows.slice().reverse();
-const result = Model.buildPrediction({ drawsNewestFirst: newestFirst, startIndex: 4, historyAnchorPeriod: '115000070' });
-
-assert.strictEqual(Model.VERSION, 'v7.9');
-assert.strictEqual(result.modelId, 'v79_avgcount_t49_p50');
-assert.strictEqual(result.d0.period, '115000266');
-assert.strictEqual(result.targetPeriod, '115000271');
-assert.strictEqual(result.historyCount, 49);
-assert.strictEqual(result.transition.priorStrength, 50);
-assert.deepStrictEqual(result.picks, [30, 15]);
-assert.strictEqual(result.ranking.length, 39);
-assert.strictEqual(result.top15.length, 15);
-assert.ok(result.picks.every(number => !result.excludedNumbers.includes(number)));
-assert.ok(result.picks.every(number => result.top15.some(item => item.number === number)));
-assert.strictEqual(result.transition.perTrigger.length, 5);
-assert.ok(result.transition.perTrigger.every(item => item.samples >= 0));
-assert.strictEqual(result.survivors.length, result.top15.length - result.eliminated.length);
-console.log('PASS: v7.9 Average Count T49/Prior50 reproduces sealed 115000271 prediction 30,15.');
+const fs=require('fs'),path=require('path'),assert=require('assert'),M=require('../assets/model.js');
+const rows=fs.readFileSync(path.join(__dirname,'fixtures/history_sample_201.csv'),'utf8').replace(/^\uFEFF/,'').trim().split(/\r?\n/).slice(1).map(s=>{const [period,nums]=s.split(',');return {period,numbers:nums.trim().split(/\s+/).map(Number)}});
+const ds=rows.reverse(),a=M.buildPrediction({drawsNewestFirst:ds,pickCount:2}),b=M.buildPrediction({drawsNewestFirst:ds,pickCount:4});
+assert.equal(M.VERSION,'v8.0');assert.equal(a.d0.period,ds[3].period);assert.equal(a.d1ToD3.length,3);assert.equal(a.historyCount,49);assert.equal(a.ranking.length,39);assert.equal(a.top15.length,15);assert.equal(a.picks.length,2);assert.equal(b.picks.length,4);assert.deepEqual(a.scoreMap,b.scoreMap);assert.deepEqual(a.picks,b.picks.slice(0,2));assert.deepEqual(a.excludedNumbers,b.excludedNumbers);assert.ok(b.picks.every(n=>!b.excludedNumbers.includes(n)));
+console.log('PASS: v8.0 Pick2/Pick4 share same scores and D1-D3 exclusion.');
