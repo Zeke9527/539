@@ -1,1 +1,194 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1220"><title>539 DATA LAB｜v8.0 雙策略研究</title><link rel="stylesheet" href="assets/styles.css?v=8.0.0"></head><body><div class="app-shell"><header class="topbar"><a class="brand" href="./"><span class="brand-logo">539</span><span class="brand-copy"><strong>539 DATA LAB</strong><small>v8.0 · AVERAGE COUNT · T49 / PRIOR50</small></span></a><div class="top-actions"><div id="sourceBadge" class="source-badge loading"><span class="dot"></span><span id="sourceText">正在連線台灣彩券資料</span></div><button id="refreshBtn" class="btn btn-secondary">↻ 更新最新資料</button></div></header><main><section class="intro-grid"><div class="intro-copy"><div class="eyebrow">TAIWAN LOTTERY · DAILY 539</div><h1>v8.0 雙策略研究，<span>同一模型、兩種選號方式。</span></h1><p>固定沿用v7.9 Average Count計分公式：T49、Prior50、D0五碼等權、TOP15。兩策略均排除D1～D3，分別選取存活排名前2碼及前4碼。v7.9原版不覆寫。</p><div class="intro-meta"><span class="live-dot"></span><span id="updatedAt">等待資料更新…</span></div></div><div class="latest-card"><div class="card-topline"><span>最新一期開獎</span><span class="tag tag-live">LATEST DRAW</span></div><div class="latest-period" id="latestPeriod">—</div><div class="latest-date" id="latestDate">尚未取得資料</div><div class="ball-row" id="latestBalls"></div><div class="latest-foot"><span>載入開獎期數</span><strong id="drawCount">—</strong></div><div class="latest-foot"><span>資料涵蓋區間</span><strong id="rangeText">—</strong></div></div></section><section id="errorPanel" class="alert alert-error hidden"></section><section id="fallbackPanel" class="alert alert-warning hidden"></section><section class="section-block forecast-section"><div class="section-heading"><div><div class="eyebrow">V8.0 · TWO STRATEGIES</div><h2>下一期雙策略預測</h2><p id="forecastSubtitle">等待資料</p></div><div class="target-pill"><span>預測目標期別</span><strong id="targetPeriod">—</strong></div></div><div class="context-panel"><div class="context-head"><div><strong>共同預測依據</strong><small>D0五碼等權觸發；D1～D3排除</small></div><span class="tag">D0 → D4</span></div><div class="context-grid" id="contextGrid"></div><div class="excluded-line"><span>共同排除號碼</span><div id="excludedNumbers" class="excluded-balls"></div></div></div><div class="model-grid" id="modelGrid"><div class="model-loading">正在計算v8.0…</div></div><div class="overlap-panel"><strong>固定演算規格</strong><p>兩策略共用Average Count：T49、Prior50、D0五碼等權；39碼排序，同分小號優先，取TOP15後排除D1～D3。A取存活前2碼，B取存活前4碼。</p></div></section><section class="section-block detail-section"><div class="section-heading"><div><div class="eyebrow">MODEL INSPECTION</div><h2>計分與完整排名</h2><p>39碼完整分數、TOP15、排除狀態及Pick2/Pick4標記。</p></div></div><div id="modelDetail" class="detail-card">等待資料</div></section><section class="section-block archive-section"><div class="section-heading"><div><div class="eyebrow">PRE-REGISTERED LEDGER</div><h2>v8.0事前預測封存</h2><p>兩策略分開封存；同一期不覆寫首次紀錄。</p></div><button id="exportBtn" class="btn btn-secondary">匯出封存CSV</button></div><div class="table-wrap"><table class="archive-table"><thead><tr><th>預測時間</th><th>目標期別</th><th>策略</th><th>選號</th><th>D0</th></tr></thead><tbody id="archiveBody"><tr><td colspan="5" class="empty-cell">尚無封存紀錄</td></tr></tbody></table></div><p class="footnote">封存保存在目前瀏覽器localStorage，請定期匯出備份。只計入開獎前封存預測，不追溯補算。</p></section><section class="section-block"><h2>版本原則</h2><div class="detail-card"><p><strong>v8.0-A：</strong>Average Count / T49 / Prior50 / TOP15 / 排除D1～D3 / Pick2。</p><p><strong>v8.0-B：</strong>Average Count / T49 / Prior50 / TOP15 / 排除D1～D3 / Pick4。</p><p>v7.9正式基準（排除D1～D4、Pick2）保持獨立，不覆寫、不混入v8.0封存。</p><p class="footnote">今彩539為隨機開獎，歷史排序不改變客觀中獎機率，也不保證命中或獲利。</p></div></section><section class="disclaimer"><strong>重要提醒：</strong>個人統計研究工具，非台灣彩券官方網站。資料抓取失敗時會明確提示快取狀態；沒有有效資料不產生預測。</section></main><footer><span>539 DATA LAB v8.0 · 雙策略研究</span><span>資料來源：<a href="https://www.taiwanlottery.com/lotto/history/history_result/" target="_blank" rel="noopener">台灣彩券歷史開獎查詢</a></span></footer></div><script src="assets/model.js?v=8.0.0"></script><script src="assets/app.js?v=8.0.0"></script></body></html>
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>539 DATA LAB｜固定D0・排除3期・Pick 5</title>
+  <link rel="stylesheet" href="assets/styles.css?v=8.1.0">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="539 DATA LAB 首頁">
+        <span class="brand-logo">539</span>
+        <span class="brand-copy">
+          <strong>539 DATA LAB</strong>
+          <small>FIXED D0 · EXCLUDE 3 · PICK 5</small>
+        </span>
+      </a>
+      <div class="top-actions">
+        <div id="sourceBadge" class="source-badge loading">
+          <span class="dot"></span><span id="sourceText">正在連線台灣彩券資料</span>
+        </div>
+        <button id="refreshBtn" class="btn btn-secondary">↻ 更新最新資料</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro-grid">
+        <div class="intro-copy">
+          <div class="eyebrow">TAIWAN LOTTERY · DAILY 539</div>
+          <h1>固定 D0，排除最近3期，<span>每期選出5碼。</span></h1>
+          <p>沿用 Average Count / T49 / Prior50：D0五碼等權觸發、39碼完整計分排名、同分小號優先；取TOP15後排除最近3期開出的號碼，再取存活排名前5碼。</p>
+          <div class="intro-meta"><span class="live-dot"></span><span id="updatedAt">等待資料更新…</span></div>
+        </div>
+        <div class="latest-card">
+          <div class="card-topline">
+            <span>最新一期開獎</span><span class="tag tag-live">LATEST DRAW</span>
+          </div>
+          <div class="latest-period" id="latestPeriod">—</div>
+          <div class="latest-date" id="latestDate">尚未取得資料</div>
+          <div class="ball-row" id="latestBalls">
+            <span class="skeleton-ball"></span><span class="skeleton-ball"></span><span class="skeleton-ball"></span><span class="skeleton-ball"></span><span class="skeleton-ball"></span>
+          </div>
+          <div class="latest-foot"><span>載入開獎期數</span><strong id="drawCount">—</strong></div>
+          <div class="latest-foot"><span>資料涵蓋區間</span><strong id="rangeText">—</strong></div>
+        </div>
+      </section>
+
+      <section id="errorPanel" class="alert alert-error hidden" role="alert"></section>
+      <section id="fallbackPanel" class="alert alert-warning hidden" role="status"></section>
+
+      <section class="section-block forecast-section">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">NEXT DRAW · PRE-REGISTERED PICK 5</div>
+            <h2>下一期五碼預測</h2>
+            <p id="forecastSubtitle">等待最新 D0～排除期資料</p>
+          </div>
+          <div class="target-pill"><span>預測目標期別</span><strong id="targetPeriod">—</strong></div>
+        </div>
+
+        <div class="context-panel">
+          <div class="context-head">
+            <div><strong>本期計算依據</strong><small>D0＝目標期前第5期；最近3期排除</small></div>
+            <span class="tag">T49 · PRIOR50</span>
+          </div>
+          <div class="context-grid" id="contextGrid">
+            <div class="context-loading">正在整理D0與排除期別…</div>
+          </div>
+          <div class="excluded-line">
+            <span>排除號碼聯集</span><div id="excludedNumbers" class="excluded-balls"></div>
+          </div>
+          <p class="footnote">間隔期為目標期前第4期：依固定D0／排除3期回測定義，不作為D0，也不列入最近3期排除。D0以前最近49期才用於T49訓練。</p>
+        </div>
+
+        <article class="forecast-card">
+          <div class="forecast-card-head">
+            <div>
+              <div class="eyebrow">SEALED FORECAST</div>
+              <h3>固定D0／排除3期／Pick 5</h3>
+            </div>
+            <span class="forecast-version">v8.1</span>
+          </div>
+          <div id="forecastPicks" class="forecast-picks">
+            <span class="skeleton-ball"></span><span class="skeleton-ball"></span><span class="skeleton-ball"></span><span class="skeleton-ball"></span><span class="skeleton-ball"></span>
+          </div>
+          <div id="forecastMeta" class="forecast-meta"></div>
+          <div id="sealStatus" class="seal-status">等待預測封存</div>
+        </article>
+      </section>
+
+      <section class="section-block detail-section">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">MODEL INSPECTION</div>
+            <h2>計分與完整排名</h2>
+            <p>列出01～39全部分數、原始排名、TOP15狀態、排除狀態及Pick 5。</p>
+          </div>
+        </div>
+        <div class="detail-card">
+          <div class="detail-head">
+            <div><strong>Average Count 完整39碼排名</strong><br><small>五個D0觸發號碼等權平均</small></div>
+            <span class="tag">T49 · Prior50</span>
+          </div>
+          <div id="triggerSamples" class="detail-chips"></div>
+          <div class="table-wrap">
+            <table class="ranking-table">
+              <thead><tr><th>排名</th><th>號碼</th><th>分數</th><th>狀態</th></tr></thead>
+              <tbody id="rankingBody"><tr><td colspan="4" class="empty-cell">等待模型計算</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-block random-section">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">RANDOM BASELINE</div>
+            <h2>純隨機選5碼的中獎機率</h2>
+            <p>從01～39等機率選5個不重複號碼，與每期事前封存後的實際結果比較。</p>
+          </div>
+        </div>
+        <div class="random-summary-grid">
+          <div class="random-summary-card"><span>純隨機至少中1碼</span><strong id="randomP0">—</strong></div>
+          <div class="random-summary-card"><span>純隨機恰中1碼</span><strong id="randomP1">—</strong></div>
+          <div class="random-summary-card"><span>純隨機至少中2碼</span><strong id="randomP2plus">—</strong></div>
+        </div>
+        <div class="detail-card random-detail">
+          <div class="detail-head"><div><strong>理論機率 vs 事前封存驗證</strong><br><small>隨機期望以已驗證期數換算；模型實測只計入開獎前已封存的預測。</small></div></div>
+          <div class="table-wrap">
+            <table class="ranking-table random-table">
+              <thead><tr><th>命中數</th><th>純隨機理論機率</th><th>隨機預期期數</th><th>模型實際期數</th><th>模型實際比例</th></tr></thead>
+              <tbody id="randomBody"><tr><td colspan="5" class="empty-cell">等待計算</td></tr></tbody>
+            </table>
+          </div>
+          <div class="verified-summary">
+            <div><span>已封存預測</span><strong id="sealedCount">0筆</strong></div>
+            <div><span>已驗證開獎</span><strong id="verifiedCount">0期</strong></div>
+            <div><span>至少中1碼（實測）</span><strong id="verifiedAtLeastOne">尚無驗證結果</strong></div>
+            <div><span>至少中2碼（實測）</span><strong id="verifiedAtLeastTwo">尚無驗證結果</strong></div>
+          </div>
+          <p id="randomVerifiedNote" class="footnote">尚無已驗證的事前封存紀錄。</p>
+        </div>
+      </section>
+
+      <section class="section-block archive-section">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">PRE-REGISTERED LEDGER · ACTUAL RESULT CHECK</div>
+            <h2>事前預測封存與實際結果驗證</h2>
+            <p>同一目標期只保留第一次封存的五碼；新一期資料取得後，依期別自動比對實際開獎號碼。</p>
+          </div>
+          <button id="exportBtn" class="btn btn-secondary">匯出封存CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table class="archive-table">
+            <thead><tr><th>封存時間</th><th>目標期別</th><th>預測五碼</th><th>實際開獎</th><th>命中</th><th>開獎日期</th></tr></thead>
+            <tbody id="archiveBody"><tr><td colspan="6" class="empty-cell">尚無封存紀錄</td></tr></tbody>
+          </table>
+        </div>
+        <p class="footnote">封存資料保存在目前瀏覽器的本機儲存空間，不會自動跨裝置同步。建議定期匯出CSV備份。舊版v8.0（Pick2／Pick4）封存不會混入本版本，避免不同D0定義混算。</p>
+      </section>
+
+      <section class="section-block rules-section">
+        <h2>固定模型規格</h2>
+        <div class="detail-card rules-grid">
+          <div><span class="rule-label">D0位置</span><strong>目標期前第5期</strong></div>
+          <div><span class="rule-label">排除範圍</span><strong>目標期前最近3期</strong></div>
+          <div><span class="rule-label">訓練區間</span><strong>T49（D0以前）</strong></div>
+          <div><span class="rule-label">計分公式</span><strong>Average Count · Prior50</strong></div>
+          <div><span class="rule-label">觸發方式</span><strong>D0五碼等權</strong></div>
+          <div><span class="rule-label">選號方式</span><strong>39碼完整排名 → TOP15 → 排除 → Pick5</strong></div>
+        </div>
+        <div class="rolling-note">
+          <strong>最新期數如何納入下一期？</strong>
+          <p>每次更新都重新取得最新開獎歷史。當新一期開出後，系統先用該期驗證上一期已封存預測，再將新一期納入最新三期排除集合，重新定位D0與T49，產生下一期預測。最新期會進入整體資料與排除判斷；不會錯放進D0以前的T49訓練窗。</p>
+        </div>
+      </section>
+
+      <section class="disclaimer">
+        <strong>研究提醒：</strong>今彩539為隨機開獎。模型分數是歷史資料排序，不會改變客觀開獎機率，也不保證中獎或獲利。純隨機比較為理論基準；未來模型實測需以事前封存且已開獎的紀錄計算。
+      </section>
+    </main>
+
+    <footer>
+      <span>539 DATA LAB v8.1 · 固定D0／排除3期／Pick5</span>
+      <span>資料來源：<a href="https://www.taiwanlottery.com/lotto/history/history_result/" target="_blank" rel="noopener noreferrer">台灣彩券歷史開獎查詢</a></span>
+    </footer>
+  </div>
+  <script src="assets/model.js?v=8.1.0"></script>
+  <script src="assets/app.js?v=8.1.0"></script>
+</body>
+</html>
