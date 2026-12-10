@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>539 DATA LAB｜雙模型 Pick 6 比較</title>
+  <link rel="stylesheet" href="assets/styles.css?v=8.1.0">
+  <link rel="stylesheet" href="assets/pick6.css?v=1.0.0">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="539 DATA LAB 回到v8.1首頁">
+        <span class="brand-logo">539</span>
+        <span class="brand-copy"><strong>539 DATA LAB</strong><small>DUAL STRATEGY · PICK 6</small></span>
+      </a>
+      <div class="top-actions">
+        <div id="sourceBadge" class="source-badge loading"><span class="dot"></span><span id="sourceText">正在連線台灣彩券資料</span></div>
+        <button id="refreshBtn" class="btn btn-secondary">↻ 更新最新資料</button>
+        <button id="exportBtnA" class="btn btn-secondary">匯出策略 A CSV</button>
+        <button id="exportBtnB" class="btn btn-secondary">匯出策略 B CSV</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro-grid pick6-intro">
+        <div class="intro-copy">
+          <div class="eyebrow">TAIWAN LOTTERY · DUAL PICK 6</div>
+          <h1>雙模型六碼比較，<span>每期事前封存。</span></h1>
+          <p>同時追蹤搜尋第一名研究配置與 v8.1 基準參數延伸版。兩組各自計分、排名、排除、選出6碼，並分開封存及驗證；不會覆蓋原本 v8.1 Pick5 頁面。</p>
+          <div class="intro-meta"><span class="live-dot"></span><span id="updatedAt">等待資料更新…</span></div>
+          <div class="pick6-nav"><a class="btn btn-secondary" href="./">← 回到 v8.1 Pick5 正式頁</a></div>
+        </div>
+        <div class="latest-card">
+          <div class="card-topline"><span>最新一期開獎</span><span class="tag tag-live">LATEST DRAW</span></div>
+          <div class="latest-period" id="latestPeriod">—</div>
+          <div class="latest-date" id="latestDate">尚未取得資料</div>
+          <div class="ball-row" id="latestBalls"><span class="skeleton-ball"></span><span class="skeleton-ball"></span><span class="skeleton-ball"></span><span class="skeleton-ball"></span><span class="skeleton-ball"></span></div>
+          <div class="latest-foot"><span>載入開獎期數</span><strong id="drawCount">—</strong></div>
+          <div class="latest-foot"><span>資料涵蓋區間</span><strong id="rangeText">—</strong></div>
+          <div class="latest-foot"><span>共同預測目標期</span><strong id="targetPeriod">—</strong></div>
+        </div>
+      </section>
+
+      <section id="errorPanel" class="alert alert-error hidden" role="alert"></section>
+      <section id="fallbackPanel" class="alert alert-warning hidden" role="status"></section>
+
+      <section class="section-block">
+        <div class="section-heading"><div><div class="eyebrow">TWO SEALED PICK 6 MODELS</div><h2>兩組六碼預測</h2><p>每組皆先完成完整39碼排名，再取TOPM、排除近期號碼，最後選出存活前6碼。</p></div></div>
+        <div id="strategyGrid" class="pick6-strategy-grid">
+          <article class="detail-card strategy-card"><div class="context-loading">正在計算搜尋第一名配置…</div></article>
+          <article class="detail-card strategy-card"><div class="context-loading">正在計算 v8.1 基準配置…</div></article>
+        </div>
+      </section>
+
+      <section class="section-block">
+        <div class="section-heading"><div><div class="eyebrow">LIVE COMPARISON</div><h2>策略參數與即時預測比較</h2><p>模型設定固定，使用相同最新開獎資料計算下一期。</p></div></div>
+        <div class="detail-card">
+          <div class="table-wrap">
+            <table class="ranking-table pick6-compare-table">
+              <thead><tr><th>策略</th><th>D0</th><th>訓練窗</th><th>Prior</th><th>觀察窗</th><th>TOPM</th><th>排除</th><th>本期6碼</th><th>候選狀態</th></tr></thead>
+              <tbody id="comparisonBody"><tr><td colspan="9" class="empty-cell">等待計算</td></tr></tbody>
+            </table>
+          </div>
+          <p class="footnote">「搜尋第一名」是從歷史參數搜尋中挑出的候選設定；Holdout只有24期，樣本有限。此頁用事前封存的未來開獎持續驗證，不代表中獎機率保證。</p>
+        </div>
+      </section>
+
+      <section class="section-block">
+        <div class="section-heading"><div><div class="eyebrow">RANDOM BASELINE</div><h2>Pick 6 純隨機理論基準</h2><p>從01～39均勻、不重複抽出6碼；依39選5的超幾何分布計算。</p></div></div>
+        <div class="detail-card">
+          <div class="random-summary-grid pick6-random-summary">
+            <div class="random-summary-card"><span>純隨機至少中1碼</span><strong id="randomAtLeast1">—</strong></div>
+            <div class="random-summary-card"><span>純隨機至少中2碼</span><strong id="randomAtLeast2">—</strong></div>
+            <div class="random-summary-card"><span>純隨機至少中3碼</span><strong id="randomAtLeast3">—</strong></div>
+          </div>
+          <div class="table-wrap"><table class="ranking-table"><thead><tr><th>命中碼數</th><th>理論機率</th><th>期望期數／100期</th></tr></thead><tbody id="randomBody"></tbody></table></div>
+        </div>
+      </section>
+
+      <section class="section-block">
+        <div class="section-heading"><div><div class="eyebrow">PRE-REGISTERED · ACTUAL RESULT CHECK</div><h2>兩組策略獨立封存與驗證</h2><p>每個策略每個目標期只保留第一次封存紀錄；新開獎資料到達後，分別驗證命中結果。</p></div></div>
+        <div id="ledgerGrid" class="pick6-ledger-grid">
+          <article class="detail-card"><h3>搜尋第一名</h3><div class="context-loading">等待封存紀錄</div></article>
+          <article class="detail-card"><h3>v8.1 基準 Pick6</h3><div class="context-loading">等待封存紀錄</div></article>
+        </div>
+      </section>
+
+      <section class="section-block rules-section">
+        <h2>兩組策略固定規格</h2>
+        <div class="detail-card pick6-rules">
+          <div><span class="rule-label">共同流程</span><strong>39碼完整排名 → TOPM → 排除近期 → 存活前6碼</strong></div>
+          <div><span class="rule-label">搜尋第一名</span><strong>D0=T−7／訓練99期／Prior75／觀察3期／TOP18／排除4期</strong></div>
+          <div><span class="rule-label">v8.1基準 Pick6</span><strong>D0=T−5／訓練49期／Prior50／觀察5期／TOP15／排除3期</strong></div>
+          <div><span class="rule-label">共同觸發及排序</span><strong>D0五碼等權平均；同分小號優先</strong></div>
+          <div><span class="rule-label">不足6碼</span><strong>不補入TOPM以外號碼；該期不封存，標記coverage不足</strong></div>
+          <div><span class="rule-label">封存方式</span><strong>兩策略各自使用獨立 localStorage ledger</strong></div>
+        </div>
+        <div class="rolling-note"><strong>版本與解讀提醒</strong><p>原首頁 v8.1 正式頁仍維持 Pick5，不變更、不混入本頁 Pick6 紀錄。本頁的「v8.1 基準 Pick6」是將 v8.1 核心參數延伸為選6碼的研究比較組。歷史回測不等於未來中獎機率；請以後續開獎前已封存的預測作樣本外驗證。</p></div>
+      </section>
+
+      <section class="disclaimer"><strong>研究提醒：</strong>今彩539為隨機開獎。模型分數是歷史資料排序，不會改變客觀開獎機率，也不保證中獎或獲利。封存紀錄保存在目前瀏覽器本機，請定期匯出備份。</section>
+    </main>
+    <footer><span>539 DATA LAB · Dual Strategy Pick6</span><span>資料來源：<a href="https://www.taiwanlottery.com/lotto/history/history_result/" target="_blank" rel="noopener noreferrer">台灣彩券歷史開獎查詢</a></span></footer>
+  </div>
+  <script src="assets/pick6-model.js?v=1.0.0"></script>
+  <script src="assets/pick6-app.js?v=1.0.0"></script>
+</body>
+</html>

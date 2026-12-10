@@ -1,0 +1,35 @@
+.pick6-nav { margin-top: 16px; }
+.pick6-nav a { display: inline-flex; color: inherit; text-decoration: none; }
+.pick6-strategy-grid, .pick6-ledger-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.strategy-card { min-width: 0; padding: 18px; }
+.strategy-card .strategy-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.strategy-card h3, .ledger-card h3 { margin: 0; font-size: 17px; }
+.strategy-card .strategy-desc { margin: 6px 0 12px; color: var(--muted); font-size: 11px; line-height: 1.7; }
+.strategy-tag { border: 1px solid #3a5273; border-radius: 7px; padding: 4px 7px; color: #c7d8f3; background: rgba(122,166,255,.09); font-size: 9px; white-space: nowrap; }
+.strategy-tag.candidate { border-color: rgba(235,197,126,.35); color: #f0d39e; background: rgba(235,197,126,.08); }
+.pick6-picks { display: flex; flex-wrap: wrap; gap: 9px; margin: 16px 0; }
+.pick6-pick-ball { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(145deg,#fff4d9,#dbb86e); color: #392e1c; font-size: 17px; font-weight: 900; box-shadow: inset 0 -3px 6px rgba(16,30,53,.12),0 5px 12px rgba(0,0,0,.16); }
+.pick6-params { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 13px; }
+.pick6-params span { padding: 4px 7px; border: 1px solid rgba(147,165,193,.14); border-radius: 6px; background: rgba(147,165,193,.06); color: #c4d2e7; font-size: 9px; }
+.pick6-state { margin: 10px 0 14px; color: #a9bdd7; font-size: 10px; }
+.pick6-state.success { color: #9be2c1; }
+.pick6-state.warning { color: #edd09a; }
+.pick6-context { display: grid; gap: 8px; margin: 12px 0; }
+.pick6-context-row { display: grid; grid-template-columns: 94px 1fr; gap: 9px; align-items: start; padding: 8px 9px; border: 1px solid rgba(147,165,193,.12); border-radius: 8px; background: rgba(147,165,193,.035); }
+.pick6-context-row strong { color: #93a5c1; font-size: 9px; }
+.pick6-context-row span { color: #d3dfef; font-size: 10px; line-height: 1.7; }
+.pick6-subhead { margin: 16px 0 8px; font-size: 11px; color: #dce8f8; }
+.pick6-rank-table { min-width: 440px; }
+.pick6-rank-table td, .pick6-rank-table th { padding: 6px 8px; }
+.pick6-rank-table tr.picked { background: rgba(235,197,126,.11); }
+.pick6-rank-table tr.removed { opacity: .55; }
+.pick6-ledger-grid .detail-card { min-width: 0; }
+.pick6-ledger-table { min-width: 680px; }
+.pick6-compare-table { min-width: 780px; }
+.pick6-random-summary { margin-bottom: 12px; }
+.pick6-rules { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.pick6-rules > div { display: grid; gap: 5px; padding: 10px 12px; border: 1px solid rgba(147,165,193,.12); border-radius: 9px; background: rgba(147,165,193,.04); }
+.pick6-rules strong { color: #e0eaf8; font-size: 11px; }
+.pick6-empty { padding: 12px; border: 1px dashed #4b5d78; border-radius: 9px; color: var(--muted); font-size: 11px; }
+@media (max-width: 850px) { .pick6-strategy-grid, .pick6-ledger-grid { grid-template-columns: 1fr; } }
+@media (max-width: 650px) { .pick6-rules { grid-template-columns: 1fr; } .pick6-context-row { grid-template-columns: 78px 1fr; } .pick6-pick-ball { width: 42px; height: 42px; font-size: 16px; } }
