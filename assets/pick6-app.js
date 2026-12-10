@@ -3,7 +3,7 @@
   const Model = window.M539Pick6Model;
   const API = 'https://api.taiwanlottery.com/TLCAPIWeB/Lottery/Daily539Result';
   const ANCHOR_PERIOD = '115000070';
-  const CACHE_KEY = '539-pick6-four-model-cache-v1';
+  const CACHE_KEY = '539-pick6-dual-cache-v1';
   const MAX_ROWS = 500;
   const $ = id => document.getElementById(id);
   const ledgers = new Map();
@@ -33,15 +33,29 @@
   }
   async function fetchMonth(month) {
     const url = new URL(API); url.searchParams.set('month', month); url.searchParams.set('pageSize','500');
-    const response = await fetch(url, { headers:{Accept:'application/json'}, cache:'no-store' });
-    if (!response.ok) throw new Error(`官方資料 ${month} 回應 ${response.status}`);
-    const payload = await response.json();
-    if (!Array.isArray(payload?.content?.daily539Res)) throw new Error(`官方資料 ${month} 格式異動`);
-    return payload.content.daily539Res;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 18000);
+    try {
+      const response = await fetch(url, { headers:{Accept:'application/json'}, cache:'no-store', signal:controller.signal });
+      if (!response.ok) throw new Error(`官方資料 ${month} 回應 ${response.status}`);
+      const payload = await response.json();
+      if (!Array.isArray(payload?.content?.daily539Res)) throw new Error(`官方資料 ${month} 格式異動`);
+      return payload.content.daily539Res;
+    } finally { clearTimeout(timer); }
   }
   async function fetchHistory() {
     const records = [];
-    for (const month of monthList()) records.push(...await fetchMonth(month));
+    const months = monthList();
+    const failures = [];
+    for (let offset=0; offset<months.length; offset+=4) {
+      const batch = months.slice(offset,offset+4);
+      const parts = await Promise.all(batch.map(async month => {
+        try { return await fetchMonth(month); }
+        catch (error) { failures.push(error.message); return []; }
+      }));
+      parts.forEach(part => records.push(...part));
+    }
+    if (failures.length) throw new Error(`歷史資料未完整取得：${failures.join('；')}`);
     const unique = new Map();
     records.map(normalize).filter(Boolean).filter(d => Number(d.period) >= Number(ANCHOR_PERIOD)).forEach(d => unique.set(d.period,d));
     const result = [...unique.values()].sort((a,b) => b.period.localeCompare(a.period));
