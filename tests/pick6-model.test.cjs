@@ -14,6 +14,16 @@ assert.equal(drawsNewestFirst.length, 228);
 assert.equal(drawsNewestFirst[0].period, '115000297');
 assert.deepEqual(drawsNewestFirst[0].numbers, [10, 11, 12, 25, 26]);
 assert.deepEqual(Model.STRATEGIES.map(x => x.config.pickCount), [6, 6]);
+assert.equal(new Set(Model.STRATEGIES.map(x => x.id)).size, 2);
+
+const csvRecord = strategy => ({ strategyId: strategy.id, strategyName: strategy.name, version: strategy.version, targetPeriod: '115000298', picks: [1, 2, 3, 4, 5, 6], config: strategy.config });
+const searchCSV = Model.ledgerToCSV(Model.STRATEGIES[0], [csvRecord(Model.STRATEGIES[0])]);
+const baselineCSV = Model.ledgerToCSV(Model.STRATEGIES[1], [csvRecord(Model.STRATEGIES[1])]);
+assert.ok(searchCSV.includes(Model.STRATEGIES[0].id));
+assert.ok(!searchCSV.includes(Model.STRATEGIES[1].id));
+assert.ok(baselineCSV.includes(Model.STRATEGIES[1].id));
+assert.ok(!baselineCSV.includes(Model.STRATEGIES[0].id));
+assert.throws(() => Model.ledgerToCSV(Model.STRATEGIES[0], [csvRecord(Model.STRATEGIES[1])]));
 
 const search = Model.buildPrediction({ drawsNewestFirst, strategy: Model.STRATEGIES[0] });
 assert.equal(search.targetPeriod, '115000298');
