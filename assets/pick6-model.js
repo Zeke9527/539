@@ -150,6 +150,27 @@
       .map((item, index) => ({ ...item, originalRank: index + 1 }));
   }
 
+  function ledgerToCSV(strategy, records) {
+    if (!strategy || !strategy.id || !Array.isArray(records) ||
+        records.some(record => record.strategyId !== strategy.id)) {
+      throw new Error('CSV封存資料必須只包含同一策略的紀錄。');
+    }
+    const headers = ['strategyId','strategyName','version','targetPeriod','savedAt','D0期別','D0號碼','排除期別','排除號碼','訓練起期','訓練迄期','訓練期數','Pick6','實際開獎','命中號碼','命中數','驗證狀態','D0lag','trainingWindow','priorStrength','observationWindow','aggregation','TOPM','excludeDraws'];
+    const rows = [headers];
+    records.forEach(record => {
+      const c = record.config || {};
+      rows.push([
+        record.strategyId, record.strategyName, record.version, record.targetPeriod, record.savedAt,
+        record.d0Period, (record.d0Numbers || []).map(n => String(n).padStart(2, '0')).join(' '), (record.excludedPeriods || []).join(' '),
+        (record.excludedNumbers || []).map(n => String(n).padStart(2, '0')).join(' '), record.trainingStart, record.trainingEnd, record.trainingCount,
+        (record.picks || []).map(n => String(n).padStart(2, '0')).join(' '), (record.actualNumbers || []).map(n => String(n).padStart(2, '0')).join(' '),
+        (record.hitNumbers || []).map(n => String(n).padStart(2, '0')).join(' '), record.hitCount ?? '', record.validationStatus,
+        c.d0Lag, c.trainingWindow, c.priorStrength, c.observationWindow, c.aggregation, c.topM, c.excludeDraws
+      ]);
+    });
+    return '\uFEFF' + rows.map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  }
+
   function buildPrediction({ drawsNewestFirst, strategy, historyAnchorPeriod = '115000070' }) {
     if (!strategy || !strategy.config) throw new Error('缺少策略設定。');
     const cfg = strategy.config;
@@ -208,7 +229,7 @@
     };
   }
 
-  const api = { NUMBERS, PICK_COUNT, STRATEGIES, validateDraw, randomHitDistribution, calculateScores, rankScores, buildPrediction };
+  const api = { NUMBERS, PICK_COUNT, STRATEGIES, validateDraw, randomHitDistribution, calculateScores, rankScores, ledgerToCSV, buildPrediction };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.M539Pick6Model = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

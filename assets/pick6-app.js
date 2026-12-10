@@ -281,26 +281,13 @@
     $('updatedAt').textContent = `${sourceMode === 'live' ? '即時官方資料' : '本機快取資料'} · ${taipeiTime(new Date().toISOString())}`;
   }
 
-  function exportCSV() {
-    const headers = ['strategyId','strategyName','version','targetPeriod','savedAt','D0期別','D0號碼','排除期別','排除號碼','訓練起期','訓練迄期','訓練期數','Pick6','實際開獎','命中號碼','命中數','驗證狀態','D0lag','trainingWindow','priorStrength','observationWindow','aggregation','TOPM','excludeDraws'];
-    const rows = [headers];
-    strategies.forEach(strategy => getLedger(strategy).forEach(record => {
-      const c = record.config || {};
-      rows.push([
-        record.strategyId, record.strategyName, record.version, record.targetPeriod, record.savedAt,
-        record.d0Period, (record.d0Numbers || []).map(pad2).join(' '), (record.excludedPeriods || []).join(' '),
-        (record.excludedNumbers || []).map(pad2).join(' '), record.trainingStart, record.trainingEnd, record.trainingCount,
-        (record.picks || []).map(pad2).join(' '), (record.actualNumbers || []).map(pad2).join(' '),
-        (record.hitNumbers || []).map(pad2).join(' '), record.hitCount ?? '', record.validationStatus,
-        c.d0Lag, c.trainingWindow, c.priorStrength, c.observationWindow, c.aggregation, c.topM, c.excludeDraws
-      ]);
-    }));
-    const csv = rows.map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
-    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+  function exportCSV(strategy) {
+    const csv = Model.ledgerToCSV(strategy, getLedger(strategy));
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = '539_dual_strategy_pick6_preregistered_ledger.csv';
+    a.download = `539_${strategy.id}_preregistered_ledger.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
@@ -353,7 +340,8 @@
   }
 
   $('refreshBtn').addEventListener('click', refresh);
-  $('exportBtn').addEventListener('click', exportCSV);
+  $('exportBtnA').addEventListener('click', () => exportCSV(strategies[0]));
+  $('exportBtnB').addEventListener('click', () => exportCSV(strategies[1]));
   renderRandom();
   refresh();
 })();
