@@ -102,3 +102,25 @@ node tests/pick6-model.test.cjs
 將 `index.html`、`assets/`、`tests/`、`README.md` 更新至 GitHub repository `Zeke9527/539` 的 `main` 分支根目錄。GitHub Pages 使用 `main` / `/(root)`。
 
 今彩539為隨機開獎。歷史計分與排名不會改變客觀開獎機率，也不保證中獎或獲利。
+
+
+## 四組 Pick6 前瞻驗證（2026-12-10 起）
+
+此節取代本文件較早的「雙模型 Pick6 比較頁」說明。GitHub Pages 頁面為 `/pick6.html`，只呈現 A、B、C、A優先補號（A→B→C）四組六碼，不顯示號碼分數或完整排名。
+
+- A：D0=T−7、T99、Prior75、觀察3期、等權、TOP18、排除4期。
+- B：D0=T−5、T49、Prior50、觀察5期、等權、TOP15、排除3期。
+- C：D0=T−5、T99、Prior10、觀察10期、等權、TOP18、排除2期。
+- 第四組先依三模型的共識數量選入（同票時依A→B→C優先），再依 A→B→C 次序補足六碼。
+
+四組使用不同 Model ID 與 localStorage key，不匯入舊雙模型封存。只從頁面首次取得即時資料後，對最新一期之後尚未開獎且可完整計算的期別開始封存；不補造過往預測。開獎結果到達後，每組分別記錄命中數、每期淨損益、累積損益，並可各自匯出 CSV。每組每期成本 NT$400；淨損益依命中0至5碼分別為 -400、-400、130、6,890、105,580、461,900 元。
+
+紀錄保存在目前瀏覽器，並非不可竄改的第三方時間戳服務；官方資料取得失敗時只顯示既有資料，不新增封存或結算。
+
+四模型測試：
+
+```bash
+node tests/pick6-model.test.cjs
+```
+
+部署：將更新後的 `pick6.html`、`assets/pick6-model.js`、`assets/pick6-app.js`、`assets/pick6.css`、`tests/pick6-model.test.cjs` 與本 README 發佈至 `main` 根目錄；GitHub Pages 使用 main / (root)。
