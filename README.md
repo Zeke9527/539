@@ -124,3 +124,12 @@ node tests/pick6-model.test.cjs
 ```
 
 部署：將更新後的 `pick6.html`、`assets/pick6-model.js`、`assets/pick6-app.js`、`assets/pick6.css`、`tests/pick6-model.test.cjs` 與本 README 發佈至 `main` 根目錄；GitHub Pages 使用 main / (root)。
+
+
+## B＋C 完整交集｜專車計算
+
+Pick6 頁新增獨立「B＋C 完整交集｜專車計算」區塊，選號為 B 模型預測與 C 模型預測的完整交集（B ∩ C）；不依 A 模型剔除號碼，不更動 A、B、C、D 策略。每碼成本 NT$300；命中淨獲利 NT$1,800，未命中損失 NT$300。當期投資為號碼數 × 300，當期淨損益為命中數 × 1,800 − 未命中數 × 300；累計 ROI 為累計淨損益 ÷ 累計投資 × 100%。空交集投資與損益皆為 0。
+
+使用獨立 localStorage key `539-pick6-bc-complete-ledger-v1`，不讀寫四組 Pick6 ledger。首次取得即時資料後，從當時尚未開獎的目標期開始封存；只在即時官方資料模式新增封存或結算，快取僅顯示預覽。既有回測摘要（315次、61命中、254未命中、投資94,500元、淨獲利33,600元、ROI 35.56%）為回溯研究，不會匯入新 ledger。可由區塊下載獨立 CSV。
+
+測試：`node tests/pick6-bc-model.test.cjs`，並執行既有 `tests/model.test.cjs` 與 `tests/pick6-model.test.cjs`。

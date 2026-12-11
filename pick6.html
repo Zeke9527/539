@@ -5,7 +5,7 @@
   <meta name="theme-color" content="#0b1220">
   <title>539 DATA LAB｜四組 Pick 6 事前封存驗證</title>
   <link rel="stylesheet" href="assets/styles.css?v=8.1.0">
-  <link rel="stylesheet" href="assets/pick6.css?v=2.0.0">
+  <link rel="stylesheet" href="assets/pick6.css?v=2.1.0">
 </head>
 <body>
   <div class="app-shell">
@@ -20,11 +20,12 @@
       </section>
       <section id="error" class="alert alert-error" role="alert"></section>
       <section class="section-block"><div class="section-heading"><div><div class="eyebrow">NEXT DRAW · FOUR SEALED PICKS</div><h2>下一期四組六碼</h2><p>每組只顯示六碼；不列號碼分數或排名。</p></div></div><div id="predictions" class="pick6-strategy-grid"><article class="detail-card context-loading">正在計算…</article></div></section>
+      <section class="section-block bc-section"><div class="section-heading"><div><div class="eyebrow">B + C COMPLETE INTERSECTION</div><h2>B＋C 完整交集｜專車計算</h2><p>取 B 模型與 C 模型完整交集 B ∩ C，不扣除 A 模型號碼。命中淨獲利 NT$1,800／碼，未命中損失 NT$300／碼。</p></div></div><div id="bcPanel" class="bc-panel"><article class="detail-card context-loading">等待 B、C 預測資料…</article></div></section>
       <section class="section-block"><div class="section-heading"><div><div class="eyebrow">PRE-REGISTERED LEDGERS</div><h2>四組獨立封存與損益驗證</h2><p>只驗證瀏覽器先前已封存的預測；不回填未曾事前封存的歷史期別。</p></div></div><div id="ledgers" class="pick6-ledger-grid"></div></section>
       <section class="disclaimer"><strong>封存方式：</strong>每個模型使用獨立的瀏覽器儲存紀錄，首次封存後不覆寫。只有取得官方即時資料時才新增預測或結算；使用快取只顯示既有紀錄。瀏覽器本機紀錄不是第三方不可竄改的時間戳服務，請匯出 CSV 備份。損益按已確認規則計算：成本 NT$400；命中0／1碼 −400、2碼 +130、3碼 +6,890、4碼 +105,580、5碼 +461,900。</section>
     </main>
     <footer><span>539 DATA LAB · Pick6 Forward Validation</span><span>資料來源：<a href="https://www.taiwanlottery.com/lotto/history/history_result/" target="_blank" rel="noopener noreferrer">台灣彩券歷史開獎查詢</a></span></footer>
   </div>
-  <script src="assets/pick6-model.js?v=2.0.0"></script><script src="assets/pick6-app.js?v=2.0.0"></script>
+  <script src="assets/pick6-model.js?v=2.0.0"></script><script src="assets/pick6-bc-model.js?v=1.0.0"></script><script src="assets/pick6-app.js?v=2.1.0"></script>
 </body>
 </html>
