@@ -1,6 +1,7 @@
 (function () {
   'use strict';
   const Model = window.M539Pick6Model;
+  const BC = window.M539Pick6BCModel;
   const API = 'https://api.taiwanlottery.com/TLCAPIWeB/Lottery/Daily539Result';
   const ANCHOR_PERIOD = '115000070';
   const CACHE_KEY = '539-pick6-dual-cache-v1';
@@ -95,6 +96,52 @@
     const persisted = saveLedger(strategy,rows);
     return { record, rows, sealed:true, persisted };
   }
+
+  function prepareBC(basePredictions, mayWrite) {
+    let rows = get(BC.STORAGE_KEY, []);
+    if (!Array.isArray(rows)) rows = [];
+    if (mayWrite) {
+      const byPeriod = new Map(draws.map(d => [d.period,d]));
+      rows = rows.map(row => !Number.isInteger(row.netProfit) && byPeriod.has(String(row.targetPeriod)) ? BC.settle(row,byPeriod.get(String(row.targetPeriod))) : row);
+      const targetPeriod = basePredictions[0].targetPeriod;
+      let current = rows.find(row => row.targetPeriod === targetPeriod);
+      if (!current && basePredictions[1].eligible && basePredictions[2].eligible) {
+        current = BC.seal(targetPeriod,BC.intersectBC(basePredictions[1].picks,basePredictions[2].picks));
+        rows = [current,...rows];
+      }
+      if (!current) current = { targetPeriod, picks: BC.intersectBC(basePredictions[1].picks,basePredictions[2].picks), validationStatus: 'ineligible' };
+      const persisted = put(BC.STORAGE_KEY,rows.slice(0,MAX_ROWS));
+      return { rows, current, persisted };
+    }
+    const targetPeriod = basePredictions[0].targetPeriod;
+    const current = rows.find(row => row.targetPeriod === targetPeriod) || { targetPeriod, picks: BC.intersectBC(basePredictions[1].picks,basePredictions[2].picks), validationStatus: 'preview' };
+    return { rows, current, persisted: false };
+  }
+  function renderBCLedger(rows) {
+    const enriched = BC.cumulative(rows);
+    const body = [...enriched].sort((a,b)=>String(b.targetPeriod).localeCompare(String(a.targetPeriod))).slice(0,50).map(row => {
+      const actual = row.actualNumbers ? row.actualNumbers.map(pad).join('、') : '待開獎';
+      const hits = Number.isInteger(row.hitCount) ? row.hitCount : '—';
+      const misses = Number.isInteger(row.missCount) ? row.missCount : '—';
+      const net = Number.isInteger(row.netProfit) ? row.netProfit : '—';
+      const roi = Number.isInteger(row.netProfit) ? (row.cumulativeROI || 0).toFixed(2) + '%' : '—';
+      return '<tr><td>'+esc(row.targetPeriod)+'</td><td>'+esc(taipeiTime(row.sealedAt))+'</td><td>'+((row.picks||[]).map(pad).join('、')||'—')+'</td><td>'+actual+'</td><td>'+hits+'</td><td>'+misses+'</td><td>'+(Number.isInteger(row.investment)?row.investment:'—')+'</td><td>'+net+'</td><td>'+roi+'</td></tr>';
+    }).join('');
+    return '<div class="bc-ledger-head"><div><h3>獨立結算紀錄</h3><p>共 '+enriched.length+' 期 · 使用獨立 localStorage 紀錄</p></div><button class="export" data-bc-export>匯出CSV</button></div><div class="table-scroll"><table><thead><tr><th>目標期</th><th>封存時間</th><th>B ∩ C 號碼</th><th>實際開獎</th><th>命中</th><th>未命中</th><th>投資 NT$</th><th>淨損益 NT$</th><th>累計ROI</th></tr></thead><tbody>'+(body||'<tr><td colspan="9">功能啟用後，首次取得即時資料時開始封存。</td></tr>')+'</tbody></table></div>';
+  }
+  function renderBC(info, mayWrite) {
+    const picks=info.current.picks||[]; const investment=picks.length*BC.COST_PER_NUMBER; const current=info.current;
+    const hit=Number.isInteger(current.hitCount)?current.hitCount:'待開獎'; const miss=Number.isInteger(current.missCount)?current.missCount:'待開獎';
+    const net=Number.isInteger(current.netProfit)?'NTD '+current.netProfit.toLocaleString('en-US'):'待開獎'; const totals=BC.summary(info.rows);
+    const roi=totals.investment?(totals.netProfit/totals.investment*100).toFixed(2):'0.00'; const status=!mayWrite?'快取預覽；未新增封存或結算。':current.validationStatus==='ineligible'?'B 或 C 本期不足六碼，未封存。':info.persisted?'本期交集已封存；開獎後自動結算。':'本機儲存不可用，未完成封存。';
+    return '<div class="bc-top-grid"><article class="bc-number-card"><span class="bc-label">本期 B ∩ C 完整交集</span><div class="balls">'+ballRow(picks)+'</div><p>目標期 '+esc(current.targetPeriod)+' · '+picks.length+' 個號碼 · 每碼 300 元</p><p class="seal-state '+(mayWrite?'good':'warn')+'">'+esc(status)+'</p></article><div class="bc-metrics"><div><span>本期投資金額</span><strong>'+investment.toLocaleString('en-US')+' 元</strong></div><div><span>命中數／未命中數</span><strong>'+hit+' / '+miss+'</strong></div><div><span>本期淨損益</span><strong>'+net+'</strong></div><div><span>累計投資金額</span><strong>'+totals.investment.toLocaleString('en-US')+' 元</strong></div><div><span>累計淨損益</span><strong>'+totals.netProfit.toLocaleString('en-US')+' 元</strong></div><div><span>累計 ROI</span><strong>'+roi+'%</strong></div></div></div>'+renderBCLedger(info.rows);
+  }
+  function exportBC() {
+    const rows=get(BC.STORAGE_KEY,[]); const csv=BC.toCSV(Array.isArray(rows)?rows:[]);
+    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    const a=document.createElement('a');a.href=url;a.download='539_bc_complete_intersection.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+
   function ballRow(nums) { return (nums||[]).map(n => `<span class="pick-ball">${pad(n)}</span>`).join(''); }
   function summaryText(prediction) {
     const cfg = prediction.config;
@@ -146,6 +193,9 @@
       $('target').textContent=`預測目標期：${all[0].targetPeriod}`;
       $('predictions').innerHTML=results.map(x=>renderCard(x.strategy,x.prediction,x.sealInfo)).join('');
       $('ledgers').innerHTML=Model.STRATEGIES.map(s=>renderLedger(s,ledgers.get(s.id)||[])).join('');
+      const bcInfo=prepareBC(basePredictions,sourceMode==='live');
+      $('bcPanel').innerHTML=renderBC(bcInfo,sourceMode==='live');
+      const bcExport=$('[data-bc-export]'); if (bcExport) bcExport.addEventListener('click',exportBC);
       document.querySelectorAll('[data-model]').forEach(button=>button.addEventListener('click',()=>{const s=Model.STRATEGIES.find(x=>x.id===button.dataset.model);if(s)exportCSV(s);}));
     } catch(e) { $('status').textContent='更新失敗'; $('error').textContent=`無法更新四組預測：${e.message}`; }
     finally { busy=false; $('refreshBtn').disabled=false; }
