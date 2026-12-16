@@ -195,7 +195,7 @@
       $('ledgers').innerHTML=Model.STRATEGIES.map(s=>renderLedger(s,ledgers.get(s.id)||[])).join('');
       const bcInfo=prepareBC(basePredictions,sourceMode==='live');
       $('bcPanel').innerHTML=renderBC(bcInfo,sourceMode==='live');
-      const bcExport=$('[data-bc-export]'); if (bcExport) bcExport.addEventListener('click',exportBC);
+      const bcExport=document.querySelector('[data-bc-export]'); if (bcExport) bcExport.addEventListener('click',exportBC);
       document.querySelectorAll('[data-model]').forEach(button=>button.addEventListener('click',()=>{const s=Model.STRATEGIES.find(x=>x.id===button.dataset.model);if(s)exportCSV(s);}));
     } catch(e) { $('status').textContent='更新失敗'; $('error').textContent=`無法更新四組預測：${e.message}`; }
     finally { busy=false; $('refreshBtn').disabled=false; }
